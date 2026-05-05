@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#008f7a">
+  <title>Fluxo360 Financeiro</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <section id="authScreen" class="auth-shell">
+    <div class="auth-panel auth-preview" aria-hidden="true">
+      <div class="preview-top">
+        <span class="brand-mark"></span>
+        <span>Fluxo360</span>
+      </div>
+      <div class="preview-kpis">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="preview-chart">
+        <span style="height: 44%"></span>
+        <span style="height: 72%"></span>
+        <span style="height: 58%"></span>
+        <span style="height: 86%"></span>
+        <span style="height: 64%"></span>
+      </div>
+      <div class="preview-list">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <form id="authForm" class="auth-card">
+      <div class="brand-block">
+        <span class="brand-mark"></span>
+        <div>
+          <strong>Fluxo360</strong>
+          <small>Financeiro inteligente</small>
+        </div>
+      </div>
+      <div class="auth-tabs" role="tablist" aria-label="Acesso">
+        <button type="button" class="active" data-auth-mode="login">Entrar</button>
+        <button type="button" data-auth-mode="register">Criar conta</button>
+      </div>
+      <label>
+        <span>Nome</span>
+        <input id="authName" name="name" autocomplete="name">
+      </label>
+      <label>
+        <span>Email</span>
+        <input id="authEmail" name="email" type="email" autocomplete="email" required>
+      </label>
+      <label>
+        <span>Senha</span>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="6">
+      </label>
+      <label id="twoFaLabel" class="is-hidden">
+        <span>Codigo 2FA</span>
+        <input id="twoFaCode" name="twofa" inputmode="numeric" autocomplete="one-time-code">
+      </label>
+      <div id="twoFaHint" class="auth-hint is-hidden"></div>
+      <button class="primary full" type="submit">Continuar</button>
+      <button id="demoLogin" class="ghost full" type="button">Entrar com demonstracao</button>
+    </form>
+  </section>
+
+  <div id="appShell" class="app-shell is-hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-block">
+        <span class="brand-mark"></span>
+        <div>
+          <strong>Fluxo360</strong>
+          <small>Controle financeiro</small>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="Navegacao principal">
+        <button class="active" data-view="dashboard" title="Dashboard"><span class="nav-icon">D</span><span>Dashboard</span></button>
+        <button data-view="transactions" title="Transacoes"><span class="nav-icon">T</span><span>Transacoes</span></button>
+        <button data-view="goals" title="Metas"><span class="nav-icon">M</span><span>Metas</span></button>
+        <button data-view="reports" title="Relatorios"><span class="nav-icon">R</span><span>Relatorios</span></button>
+        <button data-view="accounts" title="Contas"><span class="nav-icon">C</span><span>Contas</span></button>
+        <button data-view="security" title="Seguranca"><span class="nav-icon">S</span><span>Seguranca</span></button>
+        <button data-view="extras" title="Extras"><span class="nav-icon">E</span><span>Extras</span></button>
+        <button data-view="help" title="Ajuda"><span class="nav-icon">A</span><span>Ajuda</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="offlineBadge" class="status-pill">Online</span>
+        <button id="logoutButton" class="text-button" type="button">Sair</button>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button mobile-only" type="button" aria-label="Abrir menu">☰</button>
+        <div>
+          <p id="pageEyebrow">Hoje</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-box">
+            <input id="globalSearch" type="search" placeholder="Buscar">
+          </div>
+          <button id="quickAddButton" class="primary compact" type="button">Nova transacao</button>
+          <button id="lockButton" class="icon-button" type="button" aria-label="Bloquear acesso" title="Bloquear acesso">🔒</button>
+          <div class="profile-pill">
+            <span id="profileInitial">F</span>
+            <small id="profileRole">Admin</small>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="dashboardView" class="view active">
+          <div class="kpi-grid">
+            <article class="metric-card income">
+              <span>Receita do mes</span>
+              <strong id="incomeTotal">R$ 0,00</strong>
+              <small id="incomeTrend">0% vs mes anterior</small>
+            </article>
+            <article class="metric-card expense">
+              <span>Despesa do mes</span>
+              <strong id="expenseTotal">R$ 0,00</strong>
+              <small id="expenseTrend">0% vs mes anterior</small>
+            </article>
+            <article class="metric-card balance">
+              <span>Saldo atual</span>
+              <strong id="currentBalance">R$ 0,00</strong>
+              <small id="projectedBalance">Projetado: R$ 0,00</small>
+            </article>
+            <article class="metric-card pending">
+              <span>Pendencias</span>
+              <strong id="pendingCount">0</strong>
+              <small id="pendingAmount">R$ 0,00 em aberto</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Receitas, despesas e saldo</h2>
+                  <p>Comparativo mensal</p>
+                </div>
+                <select id="dashboardPeriod">
+                  <option value="6">6 meses</option>
+                  <option value="12">12 meses</option>
+                </select>
+              </div>
+              <canvas id="cashflowChart" height="220"></canvas>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Categorias</h2>
+                  <p>Despesas do mes</p>
+                </div>
+              </div>
+              <canvas id="categoryChart" height="220"></canvas>
+              <div id="categoryLegend" class="legend"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Alertas</h2>
+                  <p>Movimentos e metas</p>
+                </div>
+              </div>
+              <div id="alertList" class="alert-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Metas financeiras</h2>
+                  <p>Progresso em tempo real</p>
+                </div>
+              </div>
+              <div id="goalSummary" class="goal-stack"></div>
+            </article>
+
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Transacoes recentes</h2>
+                  <p>Ultimos lancamentos</p>
+                </div>
+                <button class="secondary compact" data-view-jump="transactions" type="button">Ver todas</button>
+              </div>
+              <div id="recentTransactions" class="transaction-list compact-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="transactionsView" class="view">
+          <div class="split-layout">
+            <form id="transactionForm" class="panel form-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 id="transactionFormTitle">Nova transacao</h2>
+                  <p>Cadastro financeiro</p>
+                </div>
+                <button id="cancelTransactionEdit" class="text-button is-hidden" type="button">Cancelar</button>
+              </div>
+              <input id="transactionId" type="hidden">
+              <div class="segmented" role="group" aria-label="Tipo da transacao">
+                <input id="typeIncome" name="transactionType" type="radio" value="income" checked>
+                <label for="typeIncome">Receita</label>
+                <input id="typeExpense" name="transactionType" type="radio" value="expense">
+                <label for="typeExpense">Despesa</label>
+              </div>
+              <label>
+                <span>Valor</span>
+                <input id="transactionAmount" inputmode="decimal" required placeholder="0,00">
+              </label>
+              <div class="two-cols">
+                <label>
+                  <span>Categoria</span>
+                  <select id="transactionCategory" required></select>
+                </label>
+                <label>
+                  <span>Nova categoria</span>
+                  <input id="newCategory" placeholder="Opcional">
+                </label>
+              </div>
+              <div class="two-cols">
+                <label>
+                  <span>Data</span>
+                  <input id="transactionDate" type="date" required>
+                </label>
+                <label>
+                  <span>Pagamento</span>
+                  <select id="transactionMethod" required>
+                    <option>Cartao de credito</option>
+                    <option>Cartao de debito</option>
+                    <option>Pix</option>
+                    <option>Transferencia</option>
+                    <option>Dinheiro</option>
+                    <option>Boleto</option>
+                  </select>
+                </label>
+              </div>
+              <div class="two-cols">
+                <label>
+                  <span>Recorrencia</span>
+                  <select id="transactionRecurrence">
+                    <option value="none">Nao repetir</option>
+                    <option value="weekly">Semanal</option>
+                    <option value="monthly">Mensal</option>
+                    <option value="yearly">Anual</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Conta ou cartao</span>
+                  <select id="transactionAccount"></select>
+                </label>
+              </div>
+              <label class="checkbox-line">
+                <input id="transactionPending" type="checkbox">
+                <span>Transacao pendente</span>
+              </label>
+              <label>
+                <span>Descricao</span>
+                <textarea id="transactionDescription" rows="3" required></textarea>
+              </label>
+              <button class="primary full" type="submit">Salvar transacao</button>
+            </form>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Lista de transacoes</h2>
+                  <p>Filtros rapidos</p>
+                </div>
+                <button id="clearFilters" class="text-button" type="button">Limpar</button>
+              </div>
+              <div class="filter-grid">
+                <select id="filterType">
+                  <option value="all">Todos os tipos</option>
+                  <option value="income">Receita</option>
+                  <option value="expense">Despesa</option>
+                </select>
+                <select id="filterCategory">
+                  <option value="all">Todas categorias</option>
+                </select>
+                <input id="filterDate" type="month">
+                <input id="filterMin" inputmode="decimal" placeholder="Valor minimo">
+              </div>
+              <div id="transactionList" class="transaction-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="goalsView" class="view">
+          <div class="split-layout">
+            <form id="goalForm" class="panel form-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Nova meta</h2>
+                  <p>Objetivos mensais e anuais</p>
+                </div>
+              </div>
+              <input id="goalId" type="hidden">
+              <label>
+                <span>Titulo</span>
+                <input id="goalTitle" required>
+              </label>
+              <div class="two-cols">
+                <label>
+                  <span>Tipo</span>
+                  <select id="goalType">
+                    <option value="save">Economizar</option>
+                    <option value="reduce">Reduzir despesa</option>
+                    <option value="invest">Investir</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Categoria</span>
+                  <select id="goalCategory"></select>
+                </label>
+              </div>
+              <div class="two-cols">
+                <label>
+                  <span>Meta</span>
+                  <input id="goalTarget" inputmode="decimal" required>
+                </label>
+                <label>
+                  <span>Atual</span>
+                  <input id="goalCurrent" inputmode="decimal">
+                </label>
+              </div>
+              <div class="two-cols">
+                <label>
+                  <span>Inicio</span>
+                  <input id="goalStart" type="date" required>
+                </label>
+                <label>
+                  <span>Termino</span>
+                  <input id="goalEnd" type="date" required>
+                </label>
+              </div>
+              <button class="primary full" type="submit">Salvar meta</button>
+            </form>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Progresso das metas</h2>
+                  <p>Mensal e acumulado</p>
+                </div>
+              </div>
+              <div id="goalList" class="goal-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reportsView" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Relatorios personalizados</h2>
+                <p>Receitas, despesas, saldos e metas</p>
+              </div>
+              <div class="action-row">
+                <button id="exportCsv" class="secondary compact" type="button">CSV</button>
+                <button id="exportPdf" class="primary compact" type="button">PDF</button>
+              </div>
+            </div>
+            <div class="filter-grid report-filters">
+              <input id="reportStart" type="date">
+              <input id="reportEnd" type="date">
+              <select id="reportCategory">
+                <option value="all">Todas categorias</option>
+              </select>
+              <select id="reportMethod">
+                <option value="all">Todos pagamentos</option>
+                <option>Cartao de credito</option>
+                <option>Cartao de debito</option>
+                <option>Pix</option>
+                <option>Transferencia</option>
+                <option>Dinheiro</option>
+                <option>Boleto</option>
+              </select>
+            </div>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Relatorio mensal</h2>
+                  <p>Detalhamento por periodo</p>
+                </div>
+              </div>
+              <canvas id="reportChart" height="230"></canvas>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Resumo filtrado</h2>
+                  <p>Totais do relatorio</p>
+                </div>
+              </div>
+              <div id="reportSummary" class="report-summary"></div>
+            </article>
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Transacoes do relatorio</h2>
+                  <p>Base exportavel</p>
+                </div>
+              </div>
+              <div id="reportTable" class="table-wrap"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Relatorio de metas</h2>
+                  <p>Prazo, saldo e progresso</p>
+                </div>
+              </div>
+              <div id="goalReport" class="goal-stack"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="accountsView" class="view">
+          <div class="split-layout">
+            <form id="accountForm" class="panel form-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Conta ou cartao</h2>
+                  <p>Cadastro financeiro</p>
+                </div>
+              </div>
+              <input id="accountId" type="hidden">
+              <div class="two-cols">
+                <label>
+                  <span>Tipo</span>
+                  <select id="accountKind">
+                    <option value="bank">Conta bancaria</option>
+                    <option value="credit">Cartao de credito</option>
+                    <option value="debit">Cartao de debito</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Banco</span>
+                  <input id="accountBank" required>
+                </label>
+              </div>
+              <label>
+                <span>Numero ou final</span>
+                <input id="accountNumber" required>
+              </label>
+              <div class="two-cols">
+                <label>
+                  <span>Saldo</span>
+                  <input id="accountBalance" inputmode="decimal" required>
+                </label>
+                <label>
+                  <span>Limite</span>
+                  <input id="accountLimit" inputmode="decimal">
+                </label>
+              </div>
+              <label class="checkbox-line">
+                <input id="accountAutoSync" type="checkbox">
+                <span>Sincronizacao automatica</span>
+              </label>
+              <button class="primary full" type="submit">Salvar conta</button>
+            </form>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Contas e cartoes</h2>
+                  <p>Saldos e conciliacao</p>
+                </div>
+                <button id="simulateSync" class="secondary compact" type="button">Sincronizar</button>
+              </div>
+              <div id="accountList" class="account-grid"></div>
+              <div class="sync-box">
+                <label>
+                  <span>Extrato PDF ou CSV</span>
+                  <input id="statementUpload" type="file" accept=".csv,.pdf,text/csv,application/pdf">
+                </label>
+                <div id="syncStatus" class="status-line">Pronto para conciliacao.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="securityView" class="view">
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Autenticacao</h2>
+                  <p>Email, senha e 2FA</p>
+                </div>
+              </div>
+              <label class="checkbox-line">
+                <input id="twoFaToggle" type="checkbox">
+                <span>Ativar autenticacao em dois fatores</span>
+              </label>
+              <label>
+                <span>Email de notificacao</span>
+                <input id="notifyEmail" type="email">
+              </label>
+              <label>
+                <span>SMS</span>
+                <input id="notifySms" inputmode="tel">
+              </label>
+              <button id="enablePush" class="secondary full" type="button">Ativar notificacoes push</button>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Privacidade</h2>
+                  <p>Dados locais criptografados</p>
+                </div>
+              </div>
+              <div class="privacy-list">
+                <span>Criptografia AES-GCM</span>
+                <span>Senha derivada com PBKDF2</span>
+                <span>Dados financeiros no navegador</span>
+              </div>
+              <button id="remoteLock" class="danger full" type="button">Bloqueio remoto</button>
+            </article>
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Controle de acesso</h2>
+                  <p>Permissoes por usuario</p>
+                </div>
+                <button id="addMember" class="secondary compact" type="button">Adicionar</button>
+              </div>
+              <div class="access-row">
+                <label>
+                  <span>Meu perfil</span>
+                  <select id="currentRole">
+                    <option value="admin">Administrador</option>
+                    <option value="editor">Editor</option>
+                    <option value="viewer">Visualizador</option>
+                  </select>
+                </label>
+              </div>
+              <div id="memberList" class="member-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="extrasView" class="view">
+          <div class="dashboard-grid">
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Investimentos</h2>
+                  <p>Carteira e desempenho</p>
+                </div>
+              </div>
+              <canvas id="investmentChart" height="220"></canvas>
+              <form id="investmentForm" class="inline-form">
+                <input id="investmentName" placeholder="Ativo" required>
+                <input id="investmentAmount" inputmode="decimal" placeholder="Valor" required>
+                <input id="investmentReturn" inputmode="decimal" placeholder="% retorno">
+                <button class="primary compact" type="submit">Adicionar</button>
+              </form>
+              <div id="investmentList" class="investment-list"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Conversor</h2>
+                  <p>Multimoedas</p>
+                </div>
+              </div>
+              <label>
+                <span>Valor em BRL</span>
+                <input id="currencyAmount" inputmode="decimal" value="1000">
+              </label>
+              <label>
+                <span>Moeda</span>
+                <select id="currencyTarget">
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="ARS">ARS</option>
+                </select>
+              </label>
+              <strong id="currencyResult" class="currency-result">US$ 0.00</strong>
+              <small id="currencyStatus" class="status-line">Taxas locais.</small>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Parceiros</h2>
+                  <p>Integracoes financeiras</p>
+                </div>
+              </div>
+              <div class="partner-list">
+                <button type="button" data-partner="Contabilidade">Contabilidade</button>
+                <button type="button" data-partner="Open Finance">Open Finance</button>
+                <button type="button" data-partner="ERP">ERP</button>
+              </div>
+              <div id="partnerStatus" class="status-line">Nenhuma integracao ativa.</div>
+            </article>
+          </div>
+        </section>
+
+        <section id="helpView" class="view">
+          <div class="dashboard-grid">
+            <article class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2>Central de ajuda</h2>
+                  <p>FAQ e tutoriais</p>
+                </div>
+              </div>
+              <div class="faq-list">
+                <details open>
+                  <summary>Como registrar uma transacao recorrente?</summary>
+                  <p>Cadastre a transacao e selecione semanal, mensal ou anual no campo de recorrencia.</p>
+                </details>
+                <details>
+                  <summary>Como exportar relatorios?</summary>
+                  <p>Use os filtros em Relatorios e escolha CSV ou PDF.</p>
+                </details>
+                <details>
+                  <summary>Como conciliar extratos?</summary>
+                  <p>Envie um arquivo CSV com data, tipo, valor, categoria, pagamento e descricao.</p>
+                </details>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Suporte</h2>
+                  <p>Chat, email e telefone</p>
+                </div>
+              </div>
+              <form id="supportForm" class="support-form">
+                <select id="supportChannel">
+                  <option>Chat</option>
+                  <option>Email</option>
+                  <option>Telefone</option>
+                </select>
+                <textarea id="supportMessage" rows="4" placeholder="Mensagem" required></textarea>
+                <button class="primary full" type="submit">Enviar</button>
+              </form>
+              <div id="ticketList" class="ticket-list"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Navegacao mobile">
+      <button class="active" data-view="dashboard">Dash</button>
+      <button data-view="transactions">Trans.</button>
+      <button data-view="goals">Metas</button>
+      <button data-view="reports">Rel.</button>
+      <button data-view="accounts">Contas</button>
+    </nav>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

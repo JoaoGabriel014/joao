@@ -1,0 +1,17 @@
+{
+  "name": "Fluxo360 Financeiro",
+  "short_name": "Fluxo360",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef4f3",
+  "theme_color": "#008f7a",
+  "description": "Controle financeiro responsivo com dashboard, metas, relatorios e modo offline.",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
